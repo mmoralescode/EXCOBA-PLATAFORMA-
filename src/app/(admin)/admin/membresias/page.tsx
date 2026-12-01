@@ -87,7 +87,7 @@ export default async function AdminMembershipsPage() {
 
   const summary = [
     { label: "Membresías vigentes", value: activeMemberships },
-    ...paymentsByStatus,
+    ...paymentsByStatus.map(({ label, count }) => ({ label, value: count })),
   ];
 
   return (
