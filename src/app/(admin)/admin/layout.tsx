@@ -14,6 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     hasRole(user, "SOPORTE") ||
     hasRole(user, "EDITOR_ACADEMICO") ||
     hasRole(user, "ANALISTA");
+  const canReadAccounting = hasRole(user, "SUPER_ADMIN");
 
   return (
     <div className="min-h-screen bg-paper">
@@ -33,6 +34,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           {canReadFeedback && (
             <Link href="/admin/feedback" className="inline-flex min-h-11 items-center underline">
               Buzón
+            </Link>
+          )}
+          {canReadAccounting && (
+            <Link href="/admin/membresias" className="inline-flex min-h-11 items-center underline">
+              Membresías y contabilidad
             </Link>
           )}
           <Link href="/perfil" className="inline-flex min-h-11 items-center underline">

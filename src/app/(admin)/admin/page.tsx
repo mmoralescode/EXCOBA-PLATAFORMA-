@@ -6,9 +6,19 @@ export default async function AdminHomePage() {
   // Layouts and pages may render in parallel; authorize before querying metrics.
   const user = await requirePageRole("SUPER_ADMIN", "EDITOR_ACADEMICO", "SOPORTE", "ANALISTA");
   if (!user) return <AdminAccessDenied />;
-  const [totalAlumnos, licenciasActivas, preguntasPublicadas, simuladoresHoy] = await Promise.all([
+  const now = new Date();
+  const [totalAlumnos, membresiasActivas, preguntasPublicadas, simuladoresHoy] = await Promise.all([
     db.user.count({ where: { roles: { some: { role: { name: "ALUMNO" } } } } }),
-    db.license.count({ where: { status: "ACTIVADA" } }),
+    db.license.count({
+      where: {
+        status: "ACTIVADA",
+        AND: [
+          { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+          { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+        ],
+        user: { is: { status: "ACTIVO", deletedAt: null } },
+      },
+    }),
     db.question.count({ where: { status: "PUBLICADO", deletedAt: null } }),
     db.attempt.count({
       where: { type: "SIMULADOR", startedAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) } },
@@ -17,7 +27,7 @@ export default async function AdminHomePage() {
 
   const metrics = [
     { label: "Alumnos registrados", value: totalAlumnos },
-    { label: "Licencias activas", value: licenciasActivas },
+    { label: "Membresías activas", value: membresiasActivas },
     { label: "Preguntas publicadas", value: preguntasPublicadas },
     { label: "Simuladores iniciados hoy", value: simuladoresHoy },
   ];

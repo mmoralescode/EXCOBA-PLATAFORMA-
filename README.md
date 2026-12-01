@@ -152,6 +152,16 @@ npm run start
   editorial) y es consultable desde `npm run prisma:studio` o el panel
   administrativo.
 
+## Membresías y contabilidad
+
+- El panel `/admin/membresias` está restringido al rol `SUPER_ADMIN`.
+- Una membresía vigente se cuenta cuando su licencia está activada, su
+  periodo de vigencia incluye la fecha actual y la cuenta del alumno está
+  activa y no eliminada.
+- El resumen de pagos e ingresos cuenta únicamente registros existentes en
+  `Payment`; no detecta cobros hechos fuera de la aplicación ni integra por sí
+  mismo un proveedor de pagos. Los importes mostrados son brutos registrados.
+
 ## Checklist de seguridad
 
 - [ ] `SESSION_SECRET` generado de forma aleatoria y distinto por entorno.
